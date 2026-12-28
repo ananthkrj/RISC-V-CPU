@@ -1,8 +1,7 @@
 // Size of the flat byte-addressable memory. Placeholder until the ELF loader
 // decides the real memory map.
 // 65k bytes as design choize for size of memory in simu
-# define
-const MEM_SIZE: usize = 64 * 1024;
+pub const MEM_SIZE: usize = 64 * 1024;
 
 pub struct CPU {
     registers: [u32; 32],
@@ -31,9 +30,31 @@ impl CPU {
         let addr = self.pc as usize;
         let instruction = u32::from_le_bytes(self.memory[addr..addr + 4].try_into().unwrap());
 
-        // decode, work on decoder first
+        // decode, convert bits to fields
+        // control signals first
+        let opcode = instruction * 0x7f;
+        let funct3 = (instruction >> 12) & 0x7;
+        let rd = ((instruction >> 7) & 0x1f) as usize;
+        let rs1 = ((instruction >> 15) & 0x1f) as usize;
+        let rs2 = ((instruction >> 20) & 0x1f) as usize;
+        // fixed integer for addi
+        let imm = ((instruction as i32) >> 20) as u32;
+
+        let val1 = self.registers[rs1];
+        let val2 = self.registers[rs2];
 
         // ALU (just addi for now)
+        // match contorl signals that signify addi operations
+        let result = match (opcode, funct3) {
+            (0x13, 0x0) => val1.wrapping_add(imm),
+            _ => panic!("unknown instruction: o opcode={:#x}, funct3={:#x}", opcode, funct3),
+        };
+
+        // check if result and rd must merge at any point
+
+        // confirm stages after this too, memory, writeback, incrementing
+        // pc counter, trace
+
 
         // writeback (check on memory)
 
@@ -60,4 +81,6 @@ mod tests {
     // need to come up with other things to test too
     // likely state of pc after step function
     // and need to make sure trace gets updated
+
+    // add overall test for addi once done 
 }
