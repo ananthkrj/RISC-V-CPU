@@ -19,7 +19,7 @@ impl CPU {
             memory: vec![0; MEM_SIZE],
         }
     }
-    pub fn step(&mut self) -> String{
+    pub fn step(&mut self) -> String {
         // point is to forward cpu cycles
 
         // design structure should be
@@ -27,6 +27,9 @@ impl CPU {
         // test at end (or think about each point)
 
         // fetch
+        // keep the PC of this instruction for the trace, since self.pc gets
+        // advanced before the trace line is built
+        let pc = self.pc; // saved copy of orignal pc value, before it gets incremented
         let addr = self.pc as usize;
         let instruction = u32::from_le_bytes(self.memory[addr..addr + 4].try_into().unwrap());
 
@@ -60,8 +63,15 @@ impl CPU {
         // pc counter using wrapping add
         self.pc = self.pc.wrapping_add(4);
 
-        // trace (need to replace with returned string)
-        todo!("decode/execute/trace not implemented yet")
+        // trace: one line per retired instruction, in a format close to
+        // Spike's commit log so the two are easy to diff:
+        //   0x00000000 (0x00500093) x1  0x00000005
+        // The register write is left out when nothing is written (rd == x0).
+        let mut trace = format!("{:#010x} ({:#010x})", pc, instruction);
+        if rd != 0 {
+            trace.push_str(&format!(" x{:<2} {:#010x}", rd, result));
+        }
+        trace
     }
 }
 
