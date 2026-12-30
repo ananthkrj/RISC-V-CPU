@@ -32,7 +32,7 @@ impl CPU {
 
         // decode, convert bits to fields
         // control signals first
-        let opcode = instruction * 0x7f;
+        let opcode = instruction & 0x7f;
         let funct3 = (instruction >> 12) & 0x7;
         let rd = ((instruction >> 7) & 0x1f) as usize;
         let rs1 = ((instruction >> 15) & 0x1f) as usize;
@@ -50,15 +50,17 @@ impl CPU {
             _ => panic!("unknown instruction: o opcode={:#x}, funct3={:#x}", opcode, funct3),
         };
 
-        // check if result and rd must merge at any point
-
         // confirm stages after this too, memory, writeback, incrementing
-        // pc counter, trace
 
+        // writeback
+        if rd != 0 {
+            self.registers[rd] = result;
+        }
 
-        // writeback (check on memory)
+        // pc counter using wrapping add
+        self.pc = self.pc.wrapping_add(4);
 
-        // trace
+        // trace (need to replace with returned string)
         todo!("decode/execute/trace not implemented yet")
     }
 }
