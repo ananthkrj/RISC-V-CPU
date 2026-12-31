@@ -76,18 +76,42 @@ impl CPU {
 }
 
 fn main() {
-    println!("Hello, world!");
+    let mut cpu = CPU::new();
+    println!("{}", cpu.step());
 }
 
 // assert just initial starting state of cpu for now
 #[cfg(test)]
 mod tests {
     use super::*;
+    // define registers for the addi test
+    const X0 : usize = 0;
+    const X1 : usize = 1;
 
+    /*
     #[test]
     fn test_initial_state() {
         let cpu = CPU::new();
         assert_eq!(cpu.pc, 0);
+    }
+    */
+
+    #[test]
+    fn test_addi() {
+        // hand encode an addi and place it in memory
+        const ADDI_INSTRUCTION : u32 = 0x00500093;
+        // intiailzie a new cpu
+        let mut cpu = CPU::new();
+        // write 4 bytes of the 32 bit machine code into le order
+        // becxause in fetch extracted in le order too
+        cpu.memory[0..4].copy_from_slice(&ADDI_INSTRUCTION.to_le_bytes());
+        
+        // call step
+        cpu.step();
+        // assert that x1 is equal to 5, x0 is 0, and pc is 4
+        assert_eq!(cpu.registers[X0], 0);
+        assert_eq!(cpu.pc, 4);
+        assert_eq!(cpu.registers[X1], 5);
     }
 
     // need to come up with other things to test too
