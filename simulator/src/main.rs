@@ -77,6 +77,10 @@ impl CPU {
 
 fn main() {
     let mut cpu = CPU::new();
+
+    let instruction : u32 = 0x00500093;
+    // convert it to little endian here too
+    cpu.memory[0..4].copy_from_slice(&instruction.to_le_bytes());
     println!("{}", cpu.step());
 }
 
