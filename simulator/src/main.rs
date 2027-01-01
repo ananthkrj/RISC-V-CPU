@@ -4,11 +4,59 @@
 pub const MEM_SIZE: usize = 64 * 1024;
 
 pub struct CPU {
-    registers: [u32; 32],
-    pc: u32,
-    // need to define memory, allow it to be accessed
-    // in processor arhitectural state
-    memory: Vec<u8>,
+    pub registers: [u32; 32],
+    pub pc: u32,
+    pub memory: Vec<u8>,
+    // add state members for traps and csr (needed later on)
+    // this is just the minimal trap setup
+
+    // trap vector base
+    pub mtvec : u32,
+    // exepction pc
+    pub mepc : u32,
+    // trap cause
+    pub mcause : u32,
+    // status bits
+    pub mstatus = u32,
+    // trap value
+    pub mtval = u32,
+    // privelege mode (user vs machine vs supervisor mode) should be a u8 or enum
+    pub mode = u8,
+
+    // flag for halting
+    pub halted : bool,
+}
+
+// need an enum for all possible decoded instructions to implement too:
+// I type, R type, U type
+// Cehck why need derive
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DecodedInstructions {
+    // associate all registers needed with instructions
+
+    // R type: add, sub, and, or, xor, sll, srl, sra, slt, sltu
+    // group type of instruction general case to specific instructios
+    // with registers
+    Add { rd: usize, rs1: usize, rs2: usize},
+    Sub { rd: usize, rs1: usize, rs2: usize},
+
+    // I type
+    Addi {rd: usize, rs1: usize, imm: i32},
+    LW {rd: usize, rs1: usize, imm: i32},
+
+    // S type
+    SW {rs1: usize, rs2: usize, imm: i32},
+    
+    // B type
+    Beq {rs1: usize, rs2: usize, imm = i32},
+
+    // U type
+    Lui {rd: usize; imm: i32},
+
+    // J type 
+    Jal {rd: usize, imm: i32},
+    
+    Unknown(u32),
 }
 
 impl CPU {
@@ -19,6 +67,34 @@ impl CPU {
             memory: vec![0; MEM_SIZE],
         }
     }
+
+    pub fn step(&mut self) -> u32 {
+        let pc = self.pc;
+        let addr = pc as usize;
+        let instruction = u32::from_le_bytes(self.memory[addr..addr + 4].try_into().unwrap());
+
+        // Add error handling, if doesnt work, return a trap error 
+        return instruction;
+    }
+
+    // separate function for decoding, mapped to decoded instructions
+    pub fn decoding(instuction: u32) -> DecodedInstructions {
+        // map flow 
+
+        // extracting bits to fields -> routing by opcode -> call immediate hlper 
+        // matching encoding
+
+        // 3 parts
+
+        // extracting bits to fields 
+
+        // routing by opcode match 
+
+        // implementing immediate helpers
+    }
+
+
+    // save for a refernece while restructuring (not current code anymore)
     pub fn step(&mut self) -> String {
         // point is to forward cpu cycles
 
